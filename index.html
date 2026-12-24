@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visor Urbano Villarrica</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0f172a;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      .bar {
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        background: #0f172a;
+        border-bottom: 1px solid #1e293b;
+      }
+      .bar a {
+        color: #7dd3fc;
+        text-decoration: none;
+        font-size: 14px;
+      }
+      .bar a:hover { text-decoration: underline; }
+      .stage {
+        position: relative;
+        width: 100%;
+        height: calc(100% - 48px);
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+      }
+      .fallback {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 24px;
+        text-align: center;
+        background: #0f172a;
+      }
+      .btn {
+        background: #0284c7;
+        color: #fff;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .btn:hover { background: #0369a1; }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <strong>Visor Urbano Villarrica</strong>
+      <a href="https://ee-fibacache62.projects.earthengine.app/view/temperatura-y-humedad" target="_blank" rel="noopener">Abrir en ventana nueva</a>
+    </header>
+    <div class="stage">
+      <div class="fallback" id="fallback">
+        <p>Cargando visor de Google Earth Engine…</p>
+        <a class="btn" href="https://ee-fibacache62.projects.earthengine.app/view/temperatura-y-humedad" target="_blank" rel="noopener">Abrir Visor GEE</a>
+      </div>
+      <iframe
+        id="geeFrame"
+        src="https://ee-fibacache62.projects.earthengine.app/view/temperatura-y-humedad"
+        title="Visor Temperatura y Humedad - Villarrica"
+        allowfullscreen
+      ></iframe>
+    </div>
+    <script>
+      const frame = document.getElementById('geeFrame');
+      const fallback = document.getElementById('fallback');
+      frame.addEventListener('load', () => {
+        fallback.style.display = 'none';
+      });
+    </script>
+  </body>
+</html>
