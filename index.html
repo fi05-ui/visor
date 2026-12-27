@@ -3,246 +3,63 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Editor · Visor Urbano Villarrica</title>
+    <title>Visor Urbano Villarrica</title>
     <style>
-      :root {
-        --bg: #0f172a;
-        --panel: #111827;
-        --border: #1e293b;
-        --text: #f8fafc;
-        --muted: #94a3b8;
-        --accent: #38bdf8;
-      }
       * { box-sizing: border-box; }
       html, body {
         margin: 0;
         padding: 0;
+        width: 100%;
         height: 100%;
-        background: var(--bg);
-        color: var(--text);
+        overflow: hidden;
+        background: #0f172a;
         font-family: system-ui, -apple-system, sans-serif;
       }
-      .topbar {
-        height: 52px;
+      .bar {
+        height: 48px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 0 16px;
-        border-bottom: 1px solid var(--border);
-        gap: 12px;
+        background: #0f172a;
+        color: #f8fafc;
+        border-bottom: 1px solid #1e293b;
+        position: relative;
+        z-index: 2;
       }
-      .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-      button, a.btn, select, input {
-        font: inherit;
-        border-radius: 6px;
-        border: 1px solid #334155;
-        background: #1e293b;
-        color: var(--text);
-        padding: 6px 10px;
-        font-size: 13px;
+      .bar a {
+        color: #7dd3fc;
         text-decoration: none;
+        font-size: 14px;
       }
-      button, a.btn { cursor: pointer; }
-      button.primary, a.btn.primary { background: #0284c7; border-color: #0284c7; }
-      .layout {
-        display: grid;
-        grid-template-columns: 320px 1fr;
-        height: calc(100% - 52px);
-      }
-      .layout.editor-hidden { grid-template-columns: 0 1fr; }
-      .editor {
-        background: var(--panel);
-        border-right: 1px solid var(--border);
-        padding: 14px;
-        overflow: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-      .layout.editor-hidden .editor { padding: 0; overflow: hidden; border: 0; }
-      label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
-      .stage { position: relative; height: 100%; overflow: auto; background: #020617; }
-      iframe { width: 100%; height: 100%; border: 0; display: block; }
-      .gallery {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 16px;
-        padding: 20px;
-      }
-      figure {
-        margin: 0;
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 8px;
+      .crop-wrap {
+        position: relative;
+        width: 100%;
+        height: calc(100% - 48px);
         overflow: hidden;
+        background: #020617;
       }
-      figure img { width: 100%; display: block; }
-      figcaption { padding: 10px 12px; font-size: 13px; color: var(--muted); }
-      .fallback {
-        padding: 24px;
-        text-align: center;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        align-items: center;
-        justify-content: center;
-        height: 100%;
-      }
-      .status { font-size: 12px; color: #7dd3fc; min-height: 18px; }
-      @media (max-width: 820px) {
-        .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-        .layout.editor-hidden { grid-template-rows: 0 1fr; }
+      iframe {
+        position: absolute;
+        top: -64px; /* Ajusta este valor (ej. -56px a -76px) si sobra o falta borde */
+        left: 0;
+        width: 100%;
+        height: calc(100% + 64px);
+        border: 0;
       }
     </style>
   </head>
   <body>
-    <header class="topbar">
-      <strong id="pageTitle">Visor Urbano Villarrica</strong>
-      <div class="actions">
-        <button id="toggleEditor" type="button">Editar visor</button>
-        <a class="btn primary" id="openExternal" href="https://ee-fibacache62.projects.earthengine.app/view/temperatura-y-humedad" target="_blank" rel="noopener">Abrir en GEE</a>
-      </div>
+    <header class="bar">
+      <strong>Visor Urbano Villarrica</strong>
+      <a href="https://ee-fibacache62.projects.earthengine.app/view/temperatura-y-humedad" target="_blank" rel="noopener">Abrir en ventana nueva</a>
     </header>
-
-    <div class="layout" id="layout">
-      <aside class="editor" id="editor">
-        <label>
-          Título
-          <input id="inpTitle" value="Visor Urbano Villarrica" />
-        </label>
-        <label>
-          URL de la App GEE
-          <input id="inpUrl" value="https://ee-fibacache62.projects.earthengine.app/view/temperatura-y-humedad" />
-        </label>
-        <label>
-          Modo de visualización
-          <select id="selMode">
-            <option value="iframe">Iframe + respaldo</option>
-            <option value="gallery">Galería PNG (assets/)</option>
-            <option value="redirect">Redirigir a GEE</option>
-          </select>
-        </label>
-        <label>
-          Ruta PNG LST
-          <input id="inpLst" value="assets/lst_villarrica.png" />
-        </label>
-        <label>
-          Ruta PNG NDMI
-          <input id="inpNdmi" value="assets/ndmi_villarrica.png" />
-        </label>
-        <div class="actions">
-          <button class="primary" id="applyBtn" type="button">Aplicar</button>
-          <button id="downloadBtn" type="button">Descargar index.html</button>
-        </div>
-        <div class="status" id="status"></div>
-      </aside>
-
-      <main class="stage" id="stage"></main>
+    <div class="crop-wrap">
+      <iframe
+        src="https://ee-fibacache62.projects.earthengine.app/view/temperatura-y-humedad"
+        title="Visor Temperatura y Humedad - Villarrica"
+        allowfullscreen
+      ></iframe>
     </div>
-
-    <script>
-      const KEY = 'visor_villarrica_cfg_v1';
-      const defaults = {
-        title: 'Visor Urbano Villarrica',
-        url: 'https://ee-fibacache62.projects.earthengine.app/view/temperatura-y-humedad',
-        mode: 'iframe',
-        lst: 'assets/lst_villarrica.png',
-        ndmi: 'assets/ndmi_villarrica.png'
-      };
-
-      const layout = document.getElementById('layout');
-      const stage = document.getElementById('stage');
-      const statusEl = document.getElementById('status');
-      const inpTitle = document.getElementById('inpTitle');
-      const inpUrl = document.getElementById('inpUrl');
-      const selMode = document.getElementById('selMode');
-      const inpLst = document.getElementById('inpLst');
-      const inpNdmi = document.getElementById('inpNdmi');
-      const openExternal = document.getElementById('openExternal');
-      const pageTitle = document.getElementById('pageTitle');
-
-      function loadCfg() {
-        try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
-        catch { return { ...defaults }; }
-      }
-
-      function render(cfg) {
-        document.title = cfg.title;
-        pageTitle.textContent = cfg.title;
-        openExternal.href = cfg.url;
-        inpTitle.value = cfg.title;
-        inpUrl.value = cfg.url;
-        selMode.value = cfg.mode;
-        inpLst.value = cfg.lst;
-        inpNdmi.value = cfg.ndmi;
-
-        if (cfg.mode === 'redirect') {
-          location.replace(cfg.url);
-          return;
-        }
-
-        if (cfg.mode === 'gallery') {
-          stage.innerHTML = `
-            <section class="gallery">
-              <figure>
-                <img src="${cfg.lst}" alt="LST Villarrica" />
-                <figcaption>LST · ${cfg.lst}</figcaption>
-              </figure>
-              <figure>
-                <img src="${cfg.ndmi}" alt="NDMI Villarrica" />
-                <figcaption>NDMI · ${cfg.ndmi}</figcaption>
-              </figure>
-            </section>`;
-          return;
-        }
-
-        stage.innerHTML = `
-          <iframe src="${cfg.url}" allowfullscreen></iframe>
-          <div class="fallback" id="fb">
-            <p>Si el mapa no aparece incrustado (por políticas del navegador o de GEE), ábrelo directo o cambia a Galería PNG.</p>
-            <a class="btn primary" href="${cfg.url}" target="_blank" rel="noopener">Abrir Visor GEE</a>
-          </div>`;
-        const iframe = stage.querySelector('iframe');
-        iframe.addEventListener('load', () => {
-          const fb = document.getElementById('fb');
-          if (fb) fb.style.display = 'none';
-        });
-      }
-
-      function currentCfg() {
-        return {
-          title: inpTitle.value.trim() || defaults.title,
-          url: inpUrl.value.trim() || defaults.url,
-          mode: selMode.value,
-          lst: inpLst.value.trim() || defaults.lst,
-          ndmi: inpNdmi.value.trim() || defaults.ndmi
-        };
-      }
-
-      document.getElementById('toggleEditor').addEventListener('click', () => {
-        layout.classList.toggle('editor-hidden');
-      });
-
-      document.getElementById('applyBtn').addEventListener('click', () => {
-        const cfg = currentCfg();
-        localStorage.setItem(KEY, JSON.stringify(cfg));
-        render(cfg);
-        statusEl.textContent = 'Guardado en este navegador.';
-      });
-
-      document.getElementById('downloadBtn').addEventListener('click', () => {
-        const cfg = currentCfg();
-        const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${cfg.title}</title><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif}.bar{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#0f172a;border-bottom:1px solid #1e293b}a{color:#7dd3fc}iframe{height:calc(100% - 48px)}</style></head><body><div class="bar"><strong>${cfg.title}</strong><a href="${cfg.url}" target="_blank" rel="noopener">Abrir en GEE</a></div>${cfg.mode === 'redirect' ? `<script>location.replace(${JSON.stringify(cfg.url)});<\/script>` : `<iframe src="${cfg.url}" allowfullscreen></iframe>`}</body></html>`;
-        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'index.html';
-        a.click();
-        URL.revokeObjectURL(a.href);
-        statusEl.textContent = 'index.html descargado para subir a GitHub.';
-      });
-
-      render(loadCfg());
-    </script>
   </body>
 </html>
