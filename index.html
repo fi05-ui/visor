@@ -3,8 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Visor Urbano Villarrica</title>
+    <title>Visor Urbano Villarrica · Temperatura y Humedad</title>
     <style>
+      :root {
+        --bg: #0f172a;
+        --panel: #111827;
+        --card: #1e293b;
+        --border: #334155;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --accent-hover: #0284c7;
+      }
       * { box-sizing: border-box; }
       html, body {
         margin: 0;
@@ -12,54 +22,369 @@
         width: 100%;
         height: 100%;
         overflow: hidden;
-        background: #0f172a;
-        font-family: system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
-      .bar {
-        height: 48px;
+
+      /* Barra superior */
+      .topbar {
+        height: 52px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0 16px;
-        background: #0f172a;
-        color: #f8fafc;
+        gap: 12px;
+        padding: 0 14px;
+        background: var(--bg);
         border-bottom: 1px solid #1e293b;
         position: relative;
-        z-index: 2;
+        z-index: 20;
       }
-      .bar a {
-        color: #7dd3fc;
-        text-decoration: none;
+      .brand {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+        min-width: 0;
+      }
+      .brand strong {
         font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
-      .crop-wrap {
+      .brand span {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 6px 11px;
+        font-size: 12px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.15s, border-color 0.15s;
+      }
+      .btn:hover {
+        background: #273549;
+        border-color: var(--accent);
+      }
+      .btn-primary {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+      .btn-primary:hover {
+        background: #0369a1;
+        border-color: #38bdf8;
+      }
+
+      /* Contenedor principal */
+      .layout {
         position: relative;
         width: 100%;
-        height: calc(100% - 48px);
+        height: calc(100% - 52px);
+        display: flex;
+      }
+
+      /* Menú lateral mejorado con pestañas */
+      .sidebar {
+        width: 310px;
+        max-width: 88vw;
+        height: 100%;
+        background: var(--panel);
+        border-right: 1px solid #1e293b;
+        display: flex;
+        flex-direction: column;
+        transition: margin-left 0.2s ease;
+        z-index: 15;
+        flex-shrink: 0;
+      }
+      .sidebar.hidden {
+        margin-left: -310px;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-bottom: 1px solid #1e293b;
+        background: #0b1220;
+      }
+      .tab {
+        background: transparent;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        color: var(--muted);
+        padding: 10px 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .tab:hover { color: var(--text); }
+      .tab.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+        background: rgba(56, 189, 248, 0.08);
+      }
+      .panel-body {
+        padding: 14px;
+        overflow-y: auto;
+        font-size: 13px;
+        line-height: 1.5;
+        flex: 1;
+      }
+      .tab-content { display: none; }
+      .tab-content.active { display: block; }
+
+      .card {
+        background: rgba(30, 41, 59, 0.65);
+        border: 1px solid #273549;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+      }
+      .card h3 {
+        margin: 0 0 6px 0;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--accent);
+      }
+      .card p { margin: 0 0 6px 0; color: #e2e8f0; }
+      .card p:last-child { margin-bottom: 0; }
+      .legend-bar {
+        height: 10px;
+        border-radius: 5px;
+        margin: 6px 0 4px 0;
+      }
+      .legend-lst {
+        background: linear-gradient(90deg, #4da6ff, #9ad0ff, #ffffff, #ffe66d, #ff9900, #d62728);
+      }
+      .legend-ndmi {
+        background: linear-gradient(90deg, #6b3e1e, #a6611a, #dfc27d, #80cdc1, #31a354, #006837);
+      }
+      .legend-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        color: var(--muted);
+      }
+
+      /* Galería PNG dentro del menú */
+      .gallery-item {
+        margin: 0 0 12px 0;
+        background: #0b1220;
+        border: 1px solid #273549;
+        border-radius: 8px;
         overflow: hidden;
+      }
+      .gallery-item img {
+        width: 100%;
+        display: block;
+      }
+      .gallery-item figcaption {
+        padding: 8px 10px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      /* Área del mapa con soporte limpio para zoom con rueda del mouse */
+      .map-wrap {
+        flex: 1;
+        height: 100%;
+        position: relative;
         background: #020617;
+        overflow: hidden;
       }
       iframe {
-        position: absolute;
-        top: -64px; /* Ajusta este valor (ej. -56px a -76px) si sobra o falta borde */
-        left: 0;
         width: 100%;
-        height: calc(100% + 64px);
+        height: 100%;
         border: 0;
+        display: block;
+        pointer-events: auto;
+        overscroll-behavior: contain;
+      }
+
+      .hint {
+        position: absolute;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(15, 23, 42, 0.88);
+        border: 1px solid #334155;
+        color: #e2e8f0;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 11px;
+        pointer-events: none;
+        z-index: 5;
+        transition: opacity 0.4s ease;
+      }
+      .hint.fade { opacity: 0; }
+
+      @media (max-width: 760px) {
+        .brand span { display: none; }
+        .sidebar {
+          position: absolute;
+          top: 0;
+          left: 0;
+          box-shadow: 4px 0 24px rgba(0, 0, 0, 0.55);
+        }
+        .sidebar.hidden {
+          margin-left: -100%;
+        }
+        .hide-sm { display: none; }
       }
     </style>
   </head>
   <body>
-    <header class="bar">
-      <strong>Visor Urbano Villarrica</strong>
-      <a href="https://ee-fibacache62.projects.earthengine.app/view/temperatura-y-humedad" target="_blank" rel="noopener">Abrir en ventana nueva</a>
+    <header class="topbar">
+      <div class="brand">
+        <strong>Visor Urbano Villarrica</strong>
+        <span>Temperatura Superficial (LST) y Humedad (NDMI) · 10 m</span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="toggleMenu" type="button">Menú</button>
+        <button class="btn hide-sm" id="fullscreenBtn" type="button">Pantalla completa</button>
+        <a class="btn btn-primary" href="https://ee-fibacache62.projects.earthengine.app/view/temperatura-y-humedad" target="_blank" rel="noopener">Abrir en GEE</a>
+      </div>
     </header>
-    <div class="crop-wrap">
-      <iframe
-        src="https://ee-fibacache62.projects.earthengine.app/view/temperatura-y-humedad"
-        title="Visor Temperatura y Humedad - Villarrica"
-        allowfullscreen
-      ></iframe>
-    </div>
+
+    <main class="layout" id="appLayout">
+      <aside class="sidebar" id="sidebar">
+        <nav class="tabs" role="tablist">
+          <button class="tab active" data-tab="capas" type="button">Capas</button>
+          <button class="tab" data-tab="galeria" type="button">PNGs</button>
+          <button class="tab" data-tab="ayuda" type="button">Ayuda</button>
+        </nav>
+
+        <div class="panel-body">
+          <!-- Pestaña Capas -->
+          <section class="tab-content active" id="tab-capas">
+            <div class="card">
+              <h3>LST · Temperatura (10 m)</h3>
+              <p>Downscaling térmico con Sentinel-2 SR y Landsat 8/9 sobre tierra firme.</p>
+              <div class="legend-bar legend-lst"></div>
+              <div class="legend-labels">
+                <span>Más fresco</span>
+                <span>Mediana</span>
+                <span>Más cálido</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>NDMI · Humedad (10 m)</h3>
+              <p>Valores negativos indican construcción o estrés hídrico; verdes altos indican dosel húmedo.</p>
+              <div class="legend-bar legend-ndmi"></div>
+              <div class="legend-labels">
+                <span>-0.4 (neg.)</span>
+                <span>0.1</span>
+                <span>0.6 (húmedo)</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Área y período</h3>
+              <p>Villarrica · Mediana Nov–Dic 2026.</p>
+            </div>
+          </section>
+
+          <!-- Pestaña Galería PNG -->
+          <section class="tab-content" id="tab-galeria">
+            <p style="font-size:12px; color:var(--muted); margin-top:0;">
+              Vista rápida de los PNG subidos en la carpeta <code>assets/</code> del repositorio.
+            </p>
+            <figure class="gallery-item">
+              <img src="assets/lst_villarrica.png" alt="LST 10 m Villarrica" onerror="this.style.display='none'" />
+              <figcaption>LST (10 m) · assets/lst_villarrica.png</figcaption>
+            </figure>
+            <figure class="gallery-item">
+              <img src="assets/ndmi_villarrica.png" alt="NDMI 10 m Villarrica" onerror="this.style.display='none'" />
+              <figcaption>NDMI (10 m) · assets/ndmi_villarrica.png</figcaption>
+            </figure>
+          </section>
+
+          <!-- Pestaña Ayuda -->
+          <section class="tab-content" id="tab-ayuda">
+            <div class="card">
+              <h3>Zoom con rueda del mouse</h3>
+              <p>Haz clic una vez dentro del mapa para darle foco y usa la rueda del mouse normalmente para acercar o alejar.</p>
+            </div>
+            <div class="card">
+              <h3>Consulta de valores</h3>
+              <p>Haz clic sobre cualquier punto del polígono para ver temperatura superficial (°C) y estado de la vegetación.</p>
+            </div>
+            <div class="card">
+              <h3>Si no carga el mapa</h3>
+              <p>Pulsa <strong>Abrir en GEE</strong> arriba a la derecha para abrir la aplicación en pantalla completa.</p>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <section class="map-wrap">
+        <iframe
+          id="geeFrame"
+          src="https://ee-fibacache62.projects.earthengine.app/view/temperatura-y-humedad"
+          title="Visor Temperatura y Humedad - Villarrica"
+          allowfullscreen
+          scrolling="yes"
+        ></iframe>
+        <div class="hint" id="zoomHint">Haz clic en el mapa y usa la rueda del mouse para hacer zoom</div>
+      </section>
+    </main>
+
+    <script>
+      const sidebar = document.getElementById('sidebar');
+      const toggleMenu = document.getElementById('toggleMenu');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const appLayout = document.getElementById('appLayout');
+      const geeFrame = document.getElementById('geeFrame');
+      const zoomHint = document.getElementById('zoomHint');
+
+      // Mostrar / ocultar menú lateral
+      toggleMenu.addEventListener('click', () => {
+        sidebar.classList.toggle('hidden');
+      });
+
+      // Pantalla completa
+      fullscreenBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          appLayout.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      // Pestañas del menú lateral
+      document.querySelectorAll('.tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach((c) => c.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('tab-' + target).classList.add('active');
+        });
+      });
+
+      // Dar foco al iframe para que la rueda del mouse haga zoom directo en el mapa
+      geeFrame.addEventListener('mouseenter', () => {
+        try { geeFrame.focus(); } catch {}
+      });
+      geeFrame.addEventListener('load', () => {
+        setTimeout(() => zoomHint.classList.add('fade'), 4500);
+      });
+    </script>
   </body>
 </html>
